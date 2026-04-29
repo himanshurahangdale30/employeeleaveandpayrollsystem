@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave Status')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('leaves')}"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div><h4><i class="bi bi-calendar-check me-2 text-primary"></i>My Leave Requests</h4></div>
+        <a th:href="@{/employee/leave/apply}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i>Apply Leave
+        </a>
+    </div>
+    <div th:if="${success}" class="alert alert-success alert-dismissible mb-3">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <!-- Balance Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div><p>Casual Leave</p><h3 class="text-primary" th:text="${employee.casualLeaveBalance}">0</h3></div>
+                    <div class="icon bg-primary bg-opacity-10 text-primary"><i class="bi bi-calendar2"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div><p>Sick Leave</p><h3 class="text-danger" th:text="${employee.sickLeaveBalance}">0</h3></div>
+                    <div class="icon bg-danger bg-opacity-10 text-danger"><i class="bi bi-heart-pulse"></i></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="stat-card">
+                <div class="d-flex justify-content-between">
+                    <div><p>Earned Leave</p><h3 class="text-success" th:text="${employee.earnedLeaveBalance}">0</h3></div>
+                    <div class="icon bg-success bg-opacity-10 text-success"><i class="bi bi-award"></i></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-table me-2"></i>Leave History</div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    <th>#</th><th>Type</th><th>From</th><th>To</th>
+                    <th>Days</th><th>Reason</th><th>Status</th><th>Reviewed By</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="leave, s : ${leaves}">
+                    <td th:text="${s.count}">1</td>
+                    <td><span class="badge bg-info-subtle text-info" th:text="${leave.leaveType}">-</span></td>
+                    <td th:text="${#temporals.format(leave.fromDate,'dd MMM yyyy')}">-</td>
+                    <td th:text="${#temporals.format(leave.toDate,'dd MMM yyyy')}">-</td>
+                    <td th:text="${leave.numberOfDays}">0</td>
+                    <td th:text="${#strings.abbreviate(leave.reason,30)}">-</td>
+                    <td>
+              <span class="badge"
+                    th:classappend="${leave.status.name()=='PENDING'} ? 'bg-warning-subtle text-warning' :
+                                 (${leave.status.name()=='APPROVED'} ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger')"
+                    th:text="${leave.status}">-</span>
+                    </td>
+                    <td th:text="${leave.reviewedBy != null ? leave.reviewedBy : '-'}">-</td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(leaves)}">
+                    <td colspan="8" class="text-center text-muted py-4">No leave requests yet</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

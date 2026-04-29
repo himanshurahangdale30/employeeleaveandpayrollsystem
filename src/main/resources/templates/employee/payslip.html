@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payslips')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('payslip')}"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div><h4><i class="bi bi-receipt me-2 text-primary"></i>My Payslips</h4></div>
+    </div>
+    <div class="row g-3">
+        <div th:each="p : ${payrolls}" class="col-md-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-calendar3 me-2"></i>
+            <strong th:text="${p.monthName + ' ' + p.year}">-</strong>
+          </span>
+                    <span class="badge"
+                          th:classappend="${p.status.name()=='PAID'} ? 'bg-success-subtle text-success' : 'bg-warning-subtle text-warning'"
+                          th:text="${p.status}">-</span>
+                </div>
+                <div class="card-body">
+                    <div class="row g-2" style="font-size:0.88rem;">
+                        <div class="col-6">
+                            <div style="background:#f8fafc;border-radius:10px;padding:12px;">
+                                <div class="text-muted mb-1">Earnings</div>
+                                <div class="d-flex justify-content-between"><span>Basic</span><span>₹<span th:text="${#numbers.formatDecimal(p.basicSalary,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <div class="d-flex justify-content-between"><span>HRA</span><span>₹<span th:text="${#numbers.formatDecimal(p.hra,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <div class="d-flex justify-content-between"><span>DA</span><span>₹<span th:text="${#numbers.formatDecimal(p.da,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <div class="d-flex justify-content-between"><span>TA</span><span>₹<span th:text="${#numbers.formatDecimal(p.ta,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <hr class="my-1"/>
+                                <div class="d-flex justify-content-between fw-600">
+                                    <span>Gross</span>
+                                    <span class="text-primary">₹<span th:text="${#numbers.formatDecimal(p.grossSalary,1,'COMMA',0,'POINT')}">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div style="background:#f8fafc;border-radius:10px;padding:12px;">
+                                <div class="text-muted mb-1">Deductions</div>
+                                <div class="d-flex justify-content-between"><span>PF</span><span class="text-danger">-₹<span th:text="${#numbers.formatDecimal(p.pfDeduction,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <div class="d-flex justify-content-between"><span>Tax</span><span class="text-danger">-₹<span th:text="${#numbers.formatDecimal(p.taxDeduction,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <div class="d-flex justify-content-between"><span>LOP</span><span class="text-danger">-₹<span th:text="${#numbers.formatDecimal(p.lossOfPayDeduction,1,'COMMA',0,'POINT')}">0</span></span></div>
+                                <hr class="my-1"/>
+                                <div class="d-flex justify-content-between fw-600">
+                                    <span>Total</span>
+                                    <span class="text-danger">-₹<span th:text="${#numbers.formatDecimal(p.totalDeductions,1,'COMMA',0,'POINT')}">0</span></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="background:linear-gradient(135deg,#3b82f6,#06b6d4);border-radius:10px;padding:14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+                        <span style="color:rgba(255,255,255,0.8);font-size:0.85rem;">Net Salary</span>
+                        <span style="color:white;font-size:1.3rem;font-weight:700;">
+              ₹<span th:text="${#numbers.formatDecimal(p.netSalary,1,'COMMA',0,'POINT')}">0</span>
+            </span>
+                    </div>
+                    <div style="font-size:0.78rem;color:#94a3b8;margin-top:8px;text-align:center;">
+                        Present: <span th:text="${p.presentDays}">0</span> days |
+                        Absent: <span th:text="${p.absentDays}">0</span> days |
+                        Working: <span th:text="${p.totalWorkingDays}">0</span> days
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:if="${#lists.isEmpty(payrolls)}" class="col-12">
+            <div class="card">
+                <div class="card-body text-center text-muted py-5">
+                    <i class="bi bi-receipt" style="font-size:3rem;opacity:0.3;"></i>
+                    <p class="mt-3">No payslips generated yet</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payroll')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('payroll')}"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h4><i class="bi bi-cash-coin me-2 text-primary"></i>Payroll Management</h4>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible mb-3">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible mb-3">
+        <i class="bi bi-exclamation-circle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="row g-3">
+        <!-- Generate Payroll -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><i class="bi bi-gear me-2"></i>Generate Payroll</div>
+                <div class="card-body">
+                    <p class="text-muted" style="font-size:0.88rem;">
+                        This will auto-calculate salary for ALL active employees
+                        based on attendance records for the selected month.
+                    </p>
+                    <form th:action="@{/admin/payroll/generate}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label fw-500">Month *</label>
+                            <select name="month" class="form-select" required>
+                                <option value="1">January</option><option value="2">February</option>
+                                <option value="3">March</option><option value="4">April</option>
+                                <option value="5">May</option><option value="6">June</option>
+                                <option value="7">July</option><option value="8">August</option>
+                                <option value="9">September</option><option value="10">October</option>
+                                <option value="11">November</option><option value="12">December</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label fw-500">Year *</label>
+                            <input type="number" name="year" class="form-control"
+                                   th:value="${currentYear}" min="2020" max="2030" required/>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100"
+                                onclick="return confirm('Generate payroll for all employees?')">
+                            <i class="bi bi-lightning-charge me-1"></i>Generate Payroll
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- View Payroll -->
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-receipt me-2"></i>View Payroll Records</span>
+                    <form th:action="@{/admin/payroll/view}" method="get" class="d-flex gap-2">
+                        <select name="month" class="form-select form-select-sm" style="width:130px;">
+                            <option value="1">January</option><option value="2">February</option>
+                            <option value="3">March</option><option value="4">April</option>
+                            <option value="5">May</option><option value="6">June</option>
+                            <option value="7">July</option><option value="8">August</option>
+                            <option value="9">September</option><option value="10">October</option>
+                            <option value="11">November</option><option value="12">December</option>
+                        </select>
+                        <input type="number" name="year" class="form-control form-control-sm"
+                               th:value="${currentYear}" style="width:90px;"/>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">View</button>
+                    </form>
+                </div>
+                <div class="card-body">
+                    <div class="text-center text-muted py-4">
+                        <i class="bi bi-arrow-left-circle" style="font-size:2rem;"></i>
+                        <p class="mt-2">Select month &amp; year and click View</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave Requests')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: sidebar('leaves')}"></div>
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <h4><i class="bi bi-calendar-x me-2 text-primary"></i>Leave Requests</h4>
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb"><li class="breadcrumb-item">Home</li><li class="breadcrumb-item active">Leaves</li></ol>
+            </nav>
+        </div>
+    </div>
+
+    <div th:if="${success}" class="alert alert-success alert-dismissible mb-3">
+        <i class="bi bi-check-circle me-2"></i><span th:text="${success}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    <div th:if="${error}" class="alert alert-danger alert-dismissible mb-3">
+        <i class="bi bi-exclamation-circle me-2"></i><span th:text="${error}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+
+    <div class="card">
+        <div class="card-header"><i class="bi bi-table me-2"></i>All Leave Requests</div>
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0">
+                <thead><tr>
+                    <th>#</th><th>Employee</th><th>Type</th><th>From</th>
+                    <th>To</th><th>Days</th><th>Reason</th><th>Status</th><th>Actions</th>
+                </tr></thead>
+                <tbody>
+                <tr th:each="leave, s : ${leaves}">
+                    <td th:text="${s.count}">1</td>
+                    <td th:text="${leave.employee.fullName}">-</td>
+                    <td>
+              <span class="badge"
+                    th:classappend="${leave.leaveType.name() == 'CASUAL'} ? 'bg-info-subtle text-info' :
+                                 (${leave.leaveType.name() == 'SICK'} ? 'bg-danger-subtle text-danger' :
+                                 (${leave.leaveType.name() == 'EARNED'} ? 'bg-success-subtle text-success' : 'bg-secondary-subtle text-secondary'))"
+                    th:text="${leave.leaveType}">-</span>
+                    </td>
+                    <td th:text="${#temporals.format(leave.fromDate,'dd MMM yyyy')}">-</td>
+                    <td th:text="${#temporals.format(leave.toDate,'dd MMM yyyy')}">-</td>
+                    <td><strong th:text="${leave.numberOfDays}">0</strong></td>
+                    <td>
+                        <span th:text="${#strings.abbreviate(leave.reason, 30)}">-</span>
+                    </td>
+                    <td>
+              <span class="badge"
+                    th:classappend="${leave.status.name() == 'PENDING'} ? 'bg-warning-subtle text-warning' :
+                                 (${leave.status.name() == 'APPROVED'} ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger')"
+                    th:text="${leave.status}">-</span>
+                    </td>
+                    <td>
+                        <div th:if="${leave.status.name() == 'PENDING'}" class="d-flex gap-1">
+                            <a th:href="@{/admin/leaves/approve/{id}(id=${leave.id})}"
+                               class="btn btn-sm btn-success"
+                               onclick="return confirm('Approve this leave?')">
+                                <i class="bi bi-check-lg"></i>
+                            </a>
+                            <button class="btn btn-sm btn-danger"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target='#rejectModal'+${leave.id}">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        <span th:if="${leave.status.name() != 'PENDING'}"
+                              class="text-muted" style="font-size:0.8rem;"
+                              th:text="${leave.reviewedBy != null ? 'By: '+leave.reviewedBy : '-'}">-</span>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(leaves)}">
+                    <td colspan="9" class="text-center text-muted py-4">No leave requests found</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modals -->
+<div th:each="leave : ${leaves}">
+    <div th:if="${leave.status.name() == 'PENDING'}"
+         class="modal fade" th:id="'rejectModal'+${leave.id}" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="border-radius:16px;border:none;">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-700">Reject Leave</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form th:action="@{/admin/leaves/reject/{id}(id=${leave.id})}" method="post">
+                    <div class="modal-body">
+                        <p class="text-muted">Rejecting leave for <strong th:text="${leave.employee.fullName}">-</strong></p>
+                        <label class="form-label fw-500">Reason for Rejection *</label>
+                        <textarea name="reason" class="form-control" rows="3"
+                                  placeholder="Enter rejection reason..." required></textarea>
+                    </div>
+                    <div class="modal-footer border-0">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger">
+                            <i class="bi bi-x-circle me-1"></i>Reject Leave
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
